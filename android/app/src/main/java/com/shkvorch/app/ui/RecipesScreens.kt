@@ -58,7 +58,6 @@ import com.shkvorch.app.data.AppTab
 import com.shkvorch.app.data.AppViewModel
 import com.shkvorch.app.data.MealCategory
 import com.shkvorch.app.data.Recipe
-import com.shkvorch.app.data.RecipesData
 import com.shkvorch.app.domain.RecipeRules
 
 @Composable
@@ -82,7 +81,7 @@ fun CatalogScreen(
         ScreenHeading(
             eyebrow = "Каталог рецептов",
             title = "Что приготовим?",
-            subtitle = "${RecipeRules.plural(RecipesData.recipes.size, "рецепт", "рецепта", "рецептов")} на каждый день. Ищите по названию или продуктам."
+            subtitle = "${RecipeRules.plural(state.recipes.size, "рецепт", "рецепта", "рецептов")} на каждый день. Ищите по названию или продуктам."
         )
         Spacer(Modifier.height(16.dp))
 

@@ -1,0 +1,73 @@
+{
+  "generatedAt": "2026-12-20T12:12:58Z",
+  "dataset": {
+    "repository": "chipslays/russian-recipes-parser",
+    "url": "https://github.com/chipslays/russian-recipes-parser",
+    "license": "MIT declared in repository README; no separate LICENSE file",
+    "sourceSite": "vkuso.ru",
+    "downloadedArchiveBytes": 25875976,
+    "downloadedToTemporaryFolder": true,
+    "temporaryFolderRemoved": true
+  },
+  "scan": {
+    "jsonFiles": 13703,
+    "candidatesAfterFilters": 1580,
+    "uniqueCandidates": 1579,
+    "duplicateTitlesRemoved": 1,
+    "duplicateOfSeedSkipped": 0,
+    "selectedImported": 1579,
+    "seedRecipes": 12,
+    "totalRecipes": 1591,
+    "limit": 1800
+  },
+  "categories": {
+    "imported": {
+      "lunch": 647,
+      "dinner": 782,
+      "breakfast": 150
+    },
+    "total": {
+      "breakfast": 155,
+      "lunch": 650,
+      "dinner": 786
+    }
+  },
+  "filters": {
+    "no_cooktime": 8577,
+    "not_main_or_breakfast": 1393,
+    "too_few_steps": 764,
+    "excluded_category": 726,
+    "breakfast_over_20": 207,
+    "too_long": 183,
+    "too_few_ingredients": 138,
+    "too_complex": 126,
+    "too_many_servings": 8,
+    "too_few_ingredients_after_cleaning": 1
+  },
+  "images": {
+    "selectedUrls": 1579,
+    "uniqueHosts": 1,
+    "resolvedHosts": 0,
+    "available": 0,
+    "unavailable": 1579,
+    "dnsErrors": [
+      "st.vkuso.ru"
+    ],
+    "httpErrors": 0
+  },
+  "output": {
+    "file": "data/recipes.json.gz",
+    "uncompressedBytes": 4291570,
+    "gzipBytes": 731242,
+    "compressionRatio": 0.17,
+    "schemaVersion": 1
+  },
+  "selectionNotes": [
+    "Breakfast: only recipes up to 20 minutes, with breakfast-signal in title or tags.",
+    "Lunch: soups and salads up to 120 minutes.",
+    "Dinner: main courses up to 120 minutes, excluding breakfast-signal dishes.",
+    "Sauces, preserves, drinks, desserts, dough and dairy staples are excluded.",
+    "Original photo host vkuso.ru did not resolve during import; imageUrl is null and imageAsset is an illustration key from the bundled demo set.",
+    "Original recipe URLs (vkuso.ru) are preserved in originalSourceUrl; sourceUrl points to the JSON record in the GitHub dataset."
+  ]
+}

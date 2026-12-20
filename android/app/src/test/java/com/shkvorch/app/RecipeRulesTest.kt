@@ -1,6 +1,8 @@
 package com.shkvorch.app
 
+import com.shkvorch.app.data.Ingredient
 import com.shkvorch.app.data.MealCategory
+import com.shkvorch.app.data.Recipe
 import com.shkvorch.app.data.RecipesData
 import com.shkvorch.app.domain.RecipeRules
 import com.shkvorch.app.domain.SeenEntry
@@ -13,13 +15,13 @@ import org.junit.Test
 class RecipeRulesTest {
 
     @Test
-    fun datasetHasExpandedCountsAndQuickBreakfasts() {
-        assertEquals(38, RecipesData.recipes.size)
+    fun datasetHasTwelveEmbeddedFallbackRecipes() {
+        assertEquals(12, RecipesData.recipes.size)
         val breakfasts = RecipesData.byCategory(MealCategory.BREAKFAST)
-        assertEquals(10, breakfasts.size)
+        assertEquals(5, breakfasts.size)
         assertTrue(breakfasts.all { it.timeMinutes <= 20 })
-        assertEquals(14, RecipesData.byCategory(MealCategory.LUNCH).size)
-        assertEquals(14, RecipesData.byCategory(MealCategory.DINNER).size)
+        assertEquals(3, RecipesData.byCategory(MealCategory.LUNCH).size)
+        assertEquals(4, RecipesData.byCategory(MealCategory.DINNER).size)
     }
 
     @Test
@@ -50,7 +52,7 @@ class RecipeRulesTest {
 
     @Test
     fun fourteenDayCycleUsesEveryLunchOnceBeforeRepeating() {
-        val pool = RecipesData.byCategory(MealCategory.LUNCH)
+        val pool = syntheticPool(MealCategory.LUNCH, 14)
         val startDay = 20_000L
         val history = mutableListOf<SeenEntry>()
         val shown = mutableListOf<String>()
@@ -105,9 +107,9 @@ class RecipeRulesTest {
     fun searchIsCaseInsensitiveAndFindsIngredientRoots() {
         val all = RecipesData.recipes
         val chicken = RecipeRules.filterRecipes(all, "КУР", null, false)
-        assertTrue(chicken.size >= 10)
+        assertEquals(2, chicken.size)
         val coriander = RecipeRules.filterRecipes(all, "кОрИцА", null, false)
-        assertEquals(2, coriander.size)
+        assertEquals(1, coriander.size)
         val nothing = RecipeRules.filterRecipes(all, "суп из ананаса", null, false)
         assertTrue(nothing.isEmpty())
     }
@@ -116,12 +118,12 @@ class RecipeRulesTest {
     fun filtersUseOnlyCategoryAndQuickTime() {
         val all = RecipesData.recipes
         val quickAll = RecipeRules.filterRecipes(all, "", null, true)
-        assertEquals(16, quickAll.size)
+        assertEquals(6, quickAll.size)
         assertTrue(quickAll.all { it.timeMinutes <= 20 })
         val quickBreakfasts = RecipeRules.filterRecipes(all, "", MealCategory.BREAKFAST, true)
-        assertEquals(10, quickBreakfasts.size)
+        assertEquals(5, quickBreakfasts.size)
         val breakfasts = RecipeRules.filterRecipes(all, "", MealCategory.BREAKFAST, false)
-        assertEquals(10, breakfasts.size)
+        assertEquals(5, breakfasts.size)
     }
 
     @Test
@@ -147,15 +149,25 @@ class RecipeRulesTest {
 
     @Test
     fun fixedAmountsAndNewUnitsAreFormatted() {
-        val syrniki = RecipesData.byId.getValue("vk-106269")
-        val salt = syrniki.ingredients.first { it.name.contains("соль", ignoreCase = true) }
-        assertEquals(1.0, salt.quantity!!, 0.0)
-        assertEquals("щепотка", RecipeRules.formatAmount(syrniki, salt, 2).substringAfter(" "))
-        assertEquals("2 щепотки", RecipeRules.formatAmount(syrniki, salt, 4))
+        val base = RecipesData.byId.getValue("oatmeal-pear")
+        val pinch = Ingredient(quantity = 1.0, unit = "щепотка", name = "соль")
+        assertEquals("1 щепотка", RecipeRules.formatAmount(base, pinch, 2))
+        assertEquals("2 щепотки", RecipeRules.formatAmount(base, pinch, 4))
 
-        val pancakes = RecipesData.byId.getValue("vk-103296")
-        val saltByTaste = pancakes.ingredients.first { it.name == "соль" }
-        assertEquals("по вкусу", RecipeRules.formatAmount(pancakes, saltByTaste, 2))
+        val bunch = Ingredient(quantity = 1.0, unit = "пучок", name = "петрушка")
+        assertEquals("1 пучок", RecipeRules.formatAmount(base, bunch, 2))
+        assertEquals("2 пучка", RecipeRules.formatAmount(base, bunch, 4))
+        assertEquals("5 пучков", RecipeRules.formatAmount(base, bunch, 10))
+
+        val fixed = Ingredient(
+            quantity = null,
+            unit = "",
+            name = "соль",
+            amountText = "на кончике ножа"
+        )
+        assertEquals("на кончике ножа", RecipeRules.formatAmount(base, fixed, 4))
+        val byTaste = Ingredient(quantity = null, unit = "", name = "перец")
+        assertEquals("по вкусу", RecipeRules.formatAmount(base, byTaste, 2))
     }
 
     @Test
@@ -165,5 +177,16 @@ class RecipeRulesTest {
         assertEquals("5 порций", RecipeRules.plural(5, "порция", "порции", "порций"))
         assertEquals("21 порция", RecipeRules.plural(21, "порция", "порции", "порций"))
         assertFalse(RecipeRules.plural(3, "рецепт", "рецепта", "рецептов").endsWith("рецептов"))
+    }
+
+    private fun syntheticPool(category: MealCategory, size: Int): List<Recipe> {
+        val sample = RecipesData.byCategory(category).first()
+        return List(size) { index ->
+            sample.copy(
+                id = "test-${category.apiName}-$index",
+                title = "Тестовый рецепт $index",
+                heroTitle = "Тестовый рецепт $index"
+            )
+        }
     }
 }

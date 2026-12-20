@@ -30,6 +30,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,7 +49,6 @@ import androidx.compose.ui.unit.sp
 import com.shkvorch.app.data.AppTab
 import com.shkvorch.app.data.AppViewModel
 import com.shkvorch.app.data.Recipe
-import com.shkvorch.app.data.RecipesData
 import kotlinx.coroutines.launch
 
 @Composable
@@ -73,6 +73,11 @@ fun ShkvorchApp(vm: AppViewModel) {
     }
     BackHandler(enabled = selectedRecipeId == null && !showAbout && state.tab != AppTab.TODAY) {
         vm.selectTab(AppTab.TODAY)
+    }
+    LaunchedEffect(selectedRecipeId, state.recipes) {
+        if (selectedRecipeId != null && state.recipes.none { it.id == selectedRecipeId }) {
+            selectedRecipeId = null
+        }
     }
 
     Box(
@@ -121,7 +126,7 @@ fun ShkvorchApp(vm: AppViewModel) {
         }
 
         selectedRecipeId?.let { id ->
-            val recipe: Recipe? = RecipesData.byId[id]
+            val recipe: Recipe? = state.recipes.firstOrNull { it.id == id }
             if (recipe != null) {
                 RecipeDetailScreen(
                     recipe = recipe,
@@ -137,7 +142,11 @@ fun ShkvorchApp(vm: AppViewModel) {
         }
 
         if (showAbout) {
-            AboutSheet(onDismiss = { showAbout = false })
+            AboutSheet(
+                recipeCount = state.recipes.size,
+                usingSeedFallback = state.usingSeedFallback,
+                onDismiss = { showAbout = false }
+            )
         }
 
         SnackbarHost(

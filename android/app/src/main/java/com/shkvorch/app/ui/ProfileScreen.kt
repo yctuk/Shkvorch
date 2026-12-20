@@ -40,8 +40,10 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shkvorch.app.data.AppViewModel
-import com.shkvorch.app.data.RecipesData
 import com.shkvorch.app.domain.RecipeRules
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun ProfileScreen(
@@ -158,6 +160,71 @@ fun ProfileScreen(
         Panel {
             Column(modifier = Modifier.padding(horizontal = 15.dp)) {
                 Text(
+                    text = "БАЗА РЕЦЕПТОВ",
+                    color = Muted,
+                    fontFamily = AppSans,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 9.5.sp,
+                    letterSpacing = 1.25.sp,
+                    modifier = Modifier.padding(top = 13.dp, bottom = 10.dp)
+                )
+                AppDivider()
+                Spacer(Modifier.height(11.dp))
+                Text(
+                    text = if (state.usingSeedFallback) {
+                        "Демо-база · ${RecipeRules.plural(state.recipes.size, "рецепт", "рецепта", "рецептов")}"
+                    } else {
+                        "Офлайн-кэш · ${RecipeRules.plural(state.recipes.size, "рецепт", "рецепта", "рецептов")}"
+                    },
+                    color = Ink,
+                    fontFamily = AppSans,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 12.5.sp,
+                    lineHeight = 16.sp
+                )
+                Spacer(Modifier.height(3.dp))
+                Text(
+                    text = when {
+                        state.isSyncing && state.usingSeedFallback ->
+                            "Загружаем расширенную базу. До загрузки доступны 12 встроенных рецептов."
+                        state.isSyncing -> "Обновляем базу в фоне. Можно продолжать пользоваться приложением."
+                        state.usingSeedFallback ->
+                            "Нет сети или база ещё не загружена — доступны 12 встроенных демо-рецептов."
+                        state.lastSyncAt != null ->
+                            "База сохранена на устройстве и доступна без интернета. Обновлено ${formatSyncTime(state.lastSyncAt)}."
+                        else ->
+                            "База загружена с GitHub и сохранена на устройстве. Работает без интернета."
+                    },
+                    color = Muted,
+                    fontFamily = AppSans,
+                    fontSize = 10.5.sp,
+                    lineHeight = 15.sp
+                )
+                state.syncError?.let { error ->
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = error,
+                        color = TomatoDark,
+                        fontFamily = AppSans,
+                        fontSize = 10.5.sp,
+                        lineHeight = 15.sp
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
+                PrimaryPillButton(
+                    text = if (state.isSyncing) "Загружаем базу…" else "Обновить базу",
+                    onClick = { vm.refreshRecipes() },
+                    modifier = Modifier.fillMaxWidth(),
+                    containerColor = Olive
+                )
+                Spacer(Modifier.height(12.dp))
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+
+        Panel {
+            Column(modifier = Modifier.padding(horizontal = 15.dp)) {
+                Text(
                     text = "ЧТО УЖЕ В ПРИЛОЖЕНИИ",
                     color = Muted,
                     fontFamily = AppSans,
@@ -172,8 +239,8 @@ fun ProfileScreen(
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     ChecklistLine(
-                        RecipeRules.plural(RecipesData.recipes.size, "рецепт", "рецепта", "рецептов"),
-                        " с источниками и фотографиями"
+                        RecipeRules.plural(state.recipes.size, "рецепт", "рецепта", "рецептов"),
+                        " с источниками и иллюстрациями"
                     )
                     ChecklistLine("Блюдо дня", " для обеда или ужина — с заменой в один тап")
                     ChecklistLine("5 быстрых завтраков", " до 20 минут в горизонтальной ленте")
@@ -195,7 +262,7 @@ fun ProfileScreen(
                 .padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 17.dp)
         ) {
             Text(
-                text = "ПЕРВАЯ ВЕРСИЯ",
+                text = "ЛОКАЛЬНО И ОФЛАЙН",
                 color = Color(0xFFD8C9A8),
                 fontFamily = AppSans,
                 fontWeight = FontWeight.Bold,
@@ -250,7 +317,7 @@ fun ProfileScreen(
         }
         Spacer(Modifier.height(15.dp))
         Text(
-            text = "ШКВОРЧ · версия 1.1.0",
+            text = "ШКВОРЧ · версия 1.2.0",
             color = Muted,
             fontFamily = AppSans,
             fontSize = 9.5.sp,
@@ -261,6 +328,9 @@ fun ProfileScreen(
         Spacer(Modifier.height(27.dp))
     }
 }
+
+private fun formatSyncTime(timestamp: Long): String =
+    SimpleDateFormat("d MMMM, HH:mm", Locale.forLanguageTag("ru-RU")).format(Date(timestamp))
 
 @Composable
 private fun Panel(content: @Composable () -> Unit) {

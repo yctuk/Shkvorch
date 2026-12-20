@@ -49,7 +49,11 @@ import com.shkvorch.app.domain.RecipeRules
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AboutSheet(onDismiss: () -> Unit) {
+fun AboutSheet(
+    recipeCount: Int,
+    usingSeedFallback: Boolean,
+    onDismiss: () -> Unit
+) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     ModalBottomSheet(
@@ -59,12 +63,20 @@ fun AboutSheet(onDismiss: () -> Unit) {
         containerColor = Color(0xFFFBF7EF),
         contentColor = Ink
     ) {
-        AboutSheetContent(onDismiss = onDismiss)
+        AboutSheetContent(
+            recipeCount = recipeCount,
+            usingSeedFallback = usingSeedFallback,
+            onDismiss = onDismiss
+        )
     }
 }
 
 @Composable
-private fun AboutSheetContent(onDismiss: () -> Unit) {
+private fun AboutSheetContent(
+    recipeCount: Int,
+    usingSeedFallback: Boolean,
+    onDismiss: () -> Unit
+) {
     val uriHandler = LocalUriHandler.current
     var showSources by rememberSaveable { mutableStateOf(false) }
     var showCredits by rememberSaveable { mutableStateOf(false) }
@@ -105,7 +117,12 @@ private fun AboutSheetContent(onDismiss: () -> Unit) {
 
         Spacer(Modifier.height(12.dp))
         Text(
-            text = "«Шкворч» — спокойный помощник в ежедневной еде. Здесь ${RecipeRules.plural(RecipesData.recipes.size, "рецепт", "рецепта", "рецептов")}: блюдо дня, быстрый каталог и подборка на каждый день. Всё работает без интернета.",
+            text = "«Шкворч» — спокойный помощник в ежедневной еде. Сейчас в базе ${RecipeRules.plural(recipeCount, "рецепт", "рецепта", "рецептов")}: блюдо дня, быстрый каталог и подборка на каждый день. " +
+                if (usingSeedFallback) {
+                    "Показаны встроенные демо-рецепты, полная база загружается с GitHub."
+                } else {
+                    "Полная база кэшируется на устройстве и работает без интернета."
+                },
             color = InkSoft,
             fontFamily = AppSans,
             fontSize = 12.5.sp,
@@ -117,7 +134,7 @@ private fun AboutSheetContent(onDismiss: () -> Unit) {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            FeatureTile(RecipesData.recipes.size.toString(), "рецептов с источниками", Modifier.weight(1f))
+            FeatureTile(recipeCount.toString(), "рецептов в базе", Modifier.weight(1f))
             FeatureTile("5", "идей для завтрака каждый день", Modifier.weight(1f))
         }
         Spacer(Modifier.height(8.dp))
@@ -131,13 +148,14 @@ private fun AboutSheetContent(onDismiss: () -> Unit) {
 
         AboutHeading("Как всё устроено")
         AboutBullet("Рецепты адаптированы из открытых публикаций; у каждого есть ссылка на первоисточник.")
-        AboutBullet("Блюдо дня не повторяется 14 дней: в базе 14 обедов и 14 ужинов. Ручные замены тоже учитываются в истории.")
-        AboutBullet("Пять идей завтрака выбираются каждый день из десяти быстрых рецептов.")
-        AboutBullet("Избранное, настройки и подборка хранятся на устройстве. Приложение не требует регистрации и работает без сети.")
+        AboutBullet("Блюдо дня не повторяется 14 дней: перед выбором исключаются рецепты, показанные за последние 14 дней. Ручные замены тоже учитываются в истории.")
+        AboutBullet("Пять идей завтрака выбираются каждый день из быстрых рецептов до 20 минут.")
+        AboutBullet("База загружается по HTTPS с GitHub и хранится в локальной БД Room. Без сети доступен кэш или 12 встроенных демо-рецептов.")
+        AboutBullet("Избранное и настройки хранятся на устройстве. Приложение не требует регистрации.")
 
         AboutHeading("Данные и лицензии")
         Text(
-            text = "Расширенный каталог собран из открытого датасета chipslays/russian-recipes-parser (в README заявлена MIT-лицензия); исходные публикации были на vkuso.ru, но этот сайт сейчас не открывается, поэтому ссылки ведут на запись в датасете. Тексты очищены и адаптированы; фотографии импортированных блюд — иллюстрации из демо-набора, а не из датасета. Перед публикацией проверьте права и подберите лицензированные фото.",
+            text = "Каталог собран из открытого датасета chipslays/russian-recipes-parser (в README заявлена MIT-лицензия). Исходные публикации были на vkuso.ru; этот сайт сейчас не открывается, поэтому ссылки ведут на запись в датасете и на исходный URL. Тексты очищены и адаптированы. Фото импортированных блюд — иллюстрации из встроенного набора: ссылки на изображения vkuso.ru не открываются. Перед публикацией проверьте права и подберите лицензированные фотографии.",
             color = Muted,
             fontFamily = AppSans,
             fontSize = 10.5.sp,
@@ -159,7 +177,7 @@ private fun AboutSheetContent(onDismiss: () -> Unit) {
         Spacer(Modifier.height(9.dp))
 
         ExpandableSection(
-            title = "Рецепты и источники",
+            title = "Встроенные демо-рецепты и источники",
             count = RecipesData.recipes.size,
             expanded = showSources,
             onToggle = { showSources = !showSources }
@@ -206,7 +224,7 @@ private fun AboutSheetContent(onDismiss: () -> Unit) {
 
         Spacer(Modifier.height(15.dp))
         Text(
-            text = "ШКВОРЧ · версия 1.1.0 · 2026",
+            text = "ШКВОРЧ · версия 1.2.0 · 2026",
             color = Muted,
             fontFamily = AppSans,
             fontSize = 9.5.sp,
