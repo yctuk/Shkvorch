@@ -1,0 +1,17 @@
+{
+  "dataset": "chipslays/russian-recipes-parser",
+  "dataset_url": "https://github.com/chipslays/russian-recipes-parser",
+  "dataset_readme_license": "MIT",
+  "source_site": "vkuso.ru",
+  "scanned_files": 13703,
+  "imported": 26,
+  "original": 12,
+  "total": 38,
+  "categories": {
+    "breakfast": 10,
+    "lunch": 14,
+    "dinner": 14
+  },
+  "quick_under_20": 16,
+  "warnings": []
+}

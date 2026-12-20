@@ -1,0 +1,75 @@
+# OS and file-manager noise
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.lnk
+
+# Editors and IDEs
+.idea/
+.vscode/
+*.iml
+*.swp
+*~
+
+# Local environment and signing secrets
+.env
+.env.*
+local.properties
+signing.properties
+keystore.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+
+# Gradle / Android Studio build and cache directories
+.gradle/
+.kotlin/
+build/
+**/build/
+**/.gradle/
+**/.kotlin/
+**/.cxx/
+**/captures/
+**/.externalNativeBuild/
+android/local.properties
+android/.idea/
+
+# Build artifacts
+*.apk
+*.aab
+*.ap_
+*.idsig
+*.dex
+*.class
+# The ready release APK is a deliberate root-level deliverable.
+!/Shkvorch-*.apk
+Shkvorch-android-source.zip
+
+# Local tooling, downloaded fixtures, and intermediate data
+.build/
+.toolchain/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+*.part
+*.crdownload
+tmp/
+temp/
+
+# Dependency and Python caches
+node_modules/
+.npm/
+.pnpm-store/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
