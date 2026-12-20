@@ -50,7 +50,7 @@ DATASET_ZIP_URL = (
 DATASET_BLOB_BASE = (
     "https://github.com/chipslays/russian-recipes-parser/blob/master/storage/recipes/"
 )
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 SPACES = re.compile(r"\s+")
 TAGS = re.compile(r"<[^>]+>")
@@ -481,48 +481,6 @@ def classify(
     return None, "excluded_category"
 
 
-def choose_image_asset(
-    title: str,
-    ingredients_text: str,
-    meal: str,
-    dataset_category: str,
-) -> str:
-    text = f"{title} {ingredients_text}".lower().replace("ё", "е")
-    if meal == "breakfast":
-        if re.search(r"овсян|каш|геркулес|мюсли|гранол", text):
-            return "oatmeal"
-        if re.search(r"сырник|творог|запеканк|оладь|блин|панкейк", text):
-            return "syrniki"
-        if re.search(r"тост|бутерброд|брускетт", text):
-            return "avocado_toast"
-        if re.search(r"яичниц|шакшук|скрэмбл", text):
-            return "eggs_toast"
-        return "omelette"
-    if dataset_category == "Супы":
-        return "pumpkin_soup"
-    if dataset_category == "Салаты":
-        return "buddha_bowl"
-    if re.search(r"макарон|паст[аыу]|спагет|лапш|пенне|фузилл|рожк|вермишел", text):
-        return "pasta"
-    if re.search(
-        r"рыб|лосос|скумбр|треск|минтай|хек|кальмар|кревет|миди|морепродукт|горбуш|судак|карп",
-        text,
-    ):
-        return "salmon"
-    if re.search(r"котлет|тефтел|фрикадел|биточ|голубц|зраз|рулет", text):
-        return "meatballs"
-    if re.search(r"курин|куриц|цыплен|бедр|голен|крыл|индейк|утк", text):
-        return "roast_chicken"
-    if re.search(
-        r"овощ|кабач|баклаж|рагу|запеканк|капуст|перец|картоф|каш[аиу]|круп|рис|греч|булгур|киноа",
-        text,
-    ):
-        return "vegetable_stew"
-    if re.search(r"фарш|мяс|свинин|говядин|баранин", text):
-        return "meatballs"
-    return "roast_chicken"
-
-
 def build_tags(meal: str, dataset_category: str, total_minutes: int, data: dict[str, Any]) -> list[str]:
     if meal == "breakfast":
         base = "завтрак"
@@ -630,13 +588,6 @@ def candidate_from_file(path: Path, recipes_root: Path) -> tuple[Candidate | Non
     if not tip or len(tip) < 8:
         tip = None
 
-    ingredient_text = " ".join(item["name"] for item in ingredients)
-    image_asset = choose_image_asset(
-        title=title,
-        ingredients_text=ingredient_text,
-        meal=meal,
-        dataset_category=(data.get("category") or "").strip(),
-    )
     rel_path = path.relative_to(recipes_root).as_posix()
     tags = build_tags(meal, (data.get("category") or "").strip(), total_minutes, data)
     tag_text = " ".join(tags)
@@ -668,8 +619,11 @@ def candidate_from_file(path: Path, recipes_root: Path) -> tuple[Candidate | Non
         "baseServings": base_servings,
         "tags": tags,
         "description": description,
-        "imageAsset": image_asset,
+        # Imported photos cannot be verified (st.vkuso.ru is gone). The app renders its
+        # category placeholder until a working imageUrl appears in a future import.
+        "imageAsset": "",
         "imageUrl": None,
+        "hasLocalImage": False,
         "sourceName": "GitHub · russian-recipes-parser",
         "sourceUrl": DATASET_BLOB_BASE + rel_path,
         "originalSourceUrl": data.get("source") if isinstance(data.get("source"), str) else None,
@@ -714,6 +668,7 @@ def seed_recipes() -> list[dict[str, Any]]:
                 "description": recipe["description"],
                 "imageAsset": recipe["image"],
                 "imageUrl": None,
+                "hasLocalImage": True,
                 "sourceName": recipe["source"]["name"],
                 "sourceUrl": recipe["source"]["url"],
                 "originalSourceUrl": None,
@@ -1008,12 +963,17 @@ def main() -> int:
             "Lunch: soups and salads up to 120 minutes.",
             "Dinner: main courses up to 120 minutes, excluding breakfast-signal dishes.",
             "Sauces, preserves, drinks, desserts, dough and dairy staples are excluded.",
-            "Original photo host vkuso.ru did not resolve during import; imageUrl is null and imageAsset is an illustration key from the bundled demo set.",
+            "Original photo host vkuso.ru did not resolve during import. Imported recipes have hasLocalImage=false and imageUrl=null, so the app renders a category placeholder. The 12 embedded demo recipes keep hasLocalImage=true and their bundled photos.",
+            "imageAsset is an illustration key only for the 12 bundled demo recipes; imported recipes use a deterministic warm placeholder.",
             "Original recipe URLs (vkuso.ru) are preserved in originalSourceUrl; sourceUrl points to the JSON record in the GitHub dataset.",
         ],
     }
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    report_path.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
 
     log(
         f"Selected: {len(selected_recipes)} imported + {len(seeds)} seeds = {len(all_recipes)} recipes "

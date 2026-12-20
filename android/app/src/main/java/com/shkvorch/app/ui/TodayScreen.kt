@@ -1,6 +1,5 @@
 package com.shkvorch.app.ui
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -37,8 +36,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -234,10 +231,8 @@ private fun HeroCard(
                     .fillMaxWidth()
                     .height(228.dp)
             ) {
-                Image(
-                    painter = painterResource(recipe.imageRes),
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
+                RecipeImage(
+                    recipe = recipe,
                     modifier = Modifier.fillMaxSize()
                 )
                 Box(
@@ -509,10 +504,8 @@ private fun BreakfastCard(
                 .aspectRatio(1.38f)
                 .clip(RoundedCornerShape(16.dp))
         ) {
-            Image(
-                painter = painterResource(recipe.imageRes),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
+            RecipeImage(
+                recipe = recipe,
                 modifier = Modifier.fillMaxSize()
             )
             Box(

@@ -38,7 +38,8 @@ data class Recipe(
     val sourceUrl: String,
     val ingredients: List<Ingredient>,
     val steps: List<String>,
-    val tip: String?
+    val tip: String?,
+    val imageUrl: String? = null
 )
 
 data class PhotoCredit(

@@ -317,7 +317,7 @@ fun ProfileScreen(
         }
         Spacer(Modifier.height(15.dp))
         Text(
-            text = "ШКВОРЧ · версия 1.2.0",
+            text = "ШКВОРЧ · версия 1.3.0",
             color = Muted,
             fontFamily = AppSans,
             fontSize = 9.5.sp,

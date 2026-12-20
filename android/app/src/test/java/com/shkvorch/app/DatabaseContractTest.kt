@@ -49,7 +49,7 @@ class DatabaseContractTest {
     @Test
     fun gzippedDatabaseMatchesTheAppContract() {
         val database = loadDatabase()
-        assertEquals(1, database.schemaVersion)
+        assertEquals(2, database.schemaVersion)
         assertEquals(database.count, database.recipes.size)
         assertTrue(database.recipes.size in 1500..2000)
         assertTrue(database.recipes.all { it.id.isNotBlank() && it.title.isNotBlank() })
@@ -65,6 +65,18 @@ class DatabaseContractTest {
         assertTrue(breakfasts.all { it.timeMinutes <= 20 })
         val ids = database.recipes.map { it.id }.toSet()
         assertTrue(RecipesData.recipes.all { it.id in ids })
+
+        val localImages = database.recipes.filter { it.hasLocalImage }
+        assertEquals(12, localImages.size)
+        assertTrue(localImages.all { it.imageAsset.isNotBlank() })
+        assertTrue(
+            database.recipes.filterNot { it.hasLocalImage }.all {
+                it.imageAsset.isEmpty() && it.imageUrl == null
+            }
+        )
+        val mapped = database.recipes.mapNotNull { it.toRecipeOrNull() }
+        assertEquals(12, mapped.count { it.imageRes != 0 })
+        assertEquals(0, mapped.count { it.imageRes == 0 && it.imageUrl != null })
     }
 
     @Test

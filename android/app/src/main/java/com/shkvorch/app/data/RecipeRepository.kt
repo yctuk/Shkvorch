@@ -60,7 +60,7 @@ class RecipeRepository(context: Context) {
             readTimeout = 30_000
             requestMethod = "GET"
             instanceFollowRedirects = true
-            setRequestProperty("User-Agent", "Shkvorch/1.2")
+            setRequestProperty("User-Agent", "Shkvorch/1.3")
             setRequestProperty("Accept", "application/gzip,application/json;q=0.9,*/*;q=0.8")
         }
         try {
@@ -87,7 +87,7 @@ class RecipeRepository(context: Context) {
     companion object {
         const val RECIPES_URL =
             "https://raw.githubusercontent.com/yctuk/Shkvorch/main/data/recipes.json.gz"
-        private const val SCHEMA_VERSION = 1
+        private const val SCHEMA_VERSION = 2
         private const val MIN_RECIPE_COUNT = 100
         private val SOURCE_URLS = listOf(
             RECIPES_URL,

@@ -1,6 +1,7 @@
 package com.shkvorch.app.data.local
 
 import androidx.annotation.DrawableRes
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -33,7 +34,9 @@ data class RecipeEntity(
     val originalSourceUrl: String?,
     val ingredients: List<Ingredient>,
     val steps: List<String>,
-    val tip: String?
+    val tip: String?,
+    @ColumnInfo(defaultValue = "0")
+    val hasLocalImage: Boolean
 ) {
     fun isUsable(): Boolean =
         id.isNotBlank() &&
@@ -57,12 +60,13 @@ data class RecipeEntity(
             baseServings = baseServings,
             tags = tags,
             description = description,
-            imageRes = RecipeImageAssets.resourceFor(imageAsset),
+            imageRes = if (hasLocalImage) RecipeImageAssets.resourceFor(imageAsset) else 0,
             sourceName = sourceName,
             sourceUrl = sourceUrl,
             ingredients = ingredients,
             steps = steps,
-            tip = tip
+            tip = tip,
+            imageUrl = imageUrl
         )
     }
 }
@@ -82,6 +86,6 @@ object RecipeImageAssets {
         "roast_chicken" -> R.drawable.roast_chicken
         "salmon" -> R.drawable.salmon
         "vegetable_stew" -> R.drawable.vegetable_stew
-        else -> R.drawable.buddha_bowl
+        else -> 0
     }
 }

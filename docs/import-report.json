@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T12:12:58Z",
+  "generatedAt": "2026-12-20T16:40:54Z",
   "dataset": {
     "repository": "chipslays/russian-recipes-parser",
     "url": "https://github.com/chipslays/russian-recipes-parser",
@@ -57,17 +57,18 @@
   },
   "output": {
     "file": "data/recipes.json.gz",
-    "uncompressedBytes": 4291570,
-    "gzipBytes": 731242,
-    "compressionRatio": 0.17,
-    "schemaVersion": 1
+    "uncompressedBytes": 4309376,
+    "gzipBytes": 726685,
+    "compressionRatio": 0.169,
+    "schemaVersion": 2
   },
   "selectionNotes": [
     "Breakfast: only recipes up to 20 minutes, with breakfast-signal in title or tags.",
     "Lunch: soups and salads up to 120 minutes.",
     "Dinner: main courses up to 120 minutes, excluding breakfast-signal dishes.",
     "Sauces, preserves, drinks, desserts, dough and dairy staples are excluded.",
-    "Original photo host vkuso.ru did not resolve during import; imageUrl is null and imageAsset is an illustration key from the bundled demo set.",
+    "Original photo host vkuso.ru did not resolve during import. Imported recipes have hasLocalImage=false and imageUrl=null, so the app renders a category placeholder. The 12 embedded demo recipes keep hasLocalImage=true and their bundled photos.",
+    "imageAsset is an illustration key only for the 12 bundled demo recipes; imported recipes use a deterministic warm placeholder.",
     "Original recipe URLs (vkuso.ru) are preserved in originalSourceUrl; sourceUrl points to the JSON record in the GitHub dataset."
   ]
 }
