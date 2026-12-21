@@ -28,7 +28,7 @@ class RecipeRepository(context: Context) {
      * in one transaction. If the primary Raw GitHub link is unavailable, a jsDelivr mirror
      * is tried. A failed download never clears the existing offline cache.
      */
-    suspend fun fetchAndCache(): List<Recipe> = withContext(Dispatchers.IO) {
+    suspend fun fetchAndCache(knownDataVersion: Int = 0): RecipeSyncResult = withContext(Dispatchers.IO) {
         var lastError: Exception? = null
         for (sourceUrl in SOURCE_URLS) {
             try {
@@ -40,11 +40,20 @@ class RecipeRepository(context: Context) {
                 if (validRecipes.size < MIN_RECIPE_COUNT) {
                     throw IOException("База неполная: ${validRecipes.size} рецептов")
                 }
-                database.withTransaction {
-                    dao.clear()
-                    dao.insertAll(validRecipes)
+                val shouldReplace =
+                    remote.dataVersion > knownDataVersion ||
+                        dao.count() < MIN_RECIPE_COUNT
+                if (shouldReplace) {
+                    database.withTransaction {
+                        dao.clear()
+                        dao.insertAll(validRecipes)
+                    }
                 }
-                return@withContext validRecipes.mapNotNull { it.toRecipeOrNull() }
+                return@withContext RecipeSyncResult(
+                    recipes = validRecipes.mapNotNull { it.toRecipeOrNull() },
+                    dataVersion = remote.dataVersion,
+                    dataChanged = shouldReplace
+                )
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
@@ -60,7 +69,7 @@ class RecipeRepository(context: Context) {
             readTimeout = 30_000
             requestMethod = "GET"
             instanceFollowRedirects = true
-            setRequestProperty("User-Agent", "Shkvorch/1.3")
+            setRequestProperty("User-Agent", "Shkvorch/1.4")
             setRequestProperty("Accept", "application/gzip,application/json;q=0.9,*/*;q=0.8")
         }
         try {
@@ -79,6 +88,7 @@ class RecipeRepository(context: Context) {
 
     private data class RemoteDatabase(
         val schemaVersion: Int = 0,
+        val dataVersion: Int = 0,
         val generatedAt: String? = null,
         val count: Int = 0,
         val recipes: List<RecipeEntity> = emptyList()
@@ -95,3 +105,9 @@ class RecipeRepository(context: Context) {
         )
     }
 }
+
+data class RecipeSyncResult(
+    val recipes: List<Recipe>,
+    val dataVersion: Int,
+    val dataChanged: Boolean
+)

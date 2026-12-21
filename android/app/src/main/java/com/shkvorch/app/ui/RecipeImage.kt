@@ -51,6 +51,11 @@ import coil.request.ImageRequest
 import com.shkvorch.app.data.MealCategory
 import com.shkvorch.app.data.Recipe
 
+// upload.wikimedia.org requires a browser-like, identifying User-Agent.
+// Without it Coil (OkHttp) gets HTTP 403 from Wikimedia's robot policy.
+private const val IMAGE_USER_AGENT =
+    "Mozilla/5.0 (Linux; Android 14; ShkvorchRecipeApp/1.4; +https://github.com/yctuk/Shkvorch)"
+
 /**
  * One image slot for every recipe surface.
  *
@@ -76,6 +81,7 @@ fun RecipeImage(
                 ImageRequest.Builder(context)
                     .data(imageUrl)
                     .crossfade(true)
+                    .addHeader("User-Agent", IMAGE_USER_AGENT)
                     .build()
             }
             SubcomposeAsyncImage(

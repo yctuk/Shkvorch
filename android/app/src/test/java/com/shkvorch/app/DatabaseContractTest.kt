@@ -22,6 +22,8 @@ import java.util.zip.GZIPInputStream
 class DatabaseContractTest {
     private data class TestDatabase(
         val schemaVersion: Int,
+        val dataVersion: Int = 0,
+        val imagesCount: Int = 0,
         val count: Int,
         val recipes: List<RecipeEntity>
     )
@@ -50,6 +52,7 @@ class DatabaseContractTest {
     fun gzippedDatabaseMatchesTheAppContract() {
         val database = loadDatabase()
         assertEquals(2, database.schemaVersion)
+        assertTrue(database.dataVersion >= 4)
         assertEquals(database.count, database.recipes.size)
         assertTrue(database.recipes.size in 1500..2000)
         assertTrue(database.recipes.all { it.id.isNotBlank() && it.title.isNotBlank() })
@@ -69,14 +72,23 @@ class DatabaseContractTest {
         val localImages = database.recipes.filter { it.hasLocalImage }
         assertEquals(12, localImages.size)
         assertTrue(localImages.all { it.imageAsset.isNotBlank() })
+        val imported = database.recipes.filterNot { it.hasLocalImage }
+        assertTrue(imported.all { it.imageAsset.isEmpty() })
+        val importedWithImages = imported.filterNot { it.imageUrl.isNullOrBlank() }
+        assertTrue("Expected at least 1000 imported recipes with photos", importedWithImages.size >= 1000)
+        assertEquals(database.imagesCount, importedWithImages.size)
         assertTrue(
-            database.recipes.filterNot { it.hasLocalImage }.all {
-                it.imageAsset.isEmpty() && it.imageUrl == null
+            importedWithImages.all {
+                it.imageUrl!!.startsWith("https://thumb.wikimedia.org/") ||
+                    it.imageUrl.startsWith("https://upload.wikimedia.org/")
             }
         )
         val mapped = database.recipes.mapNotNull { it.toRecipeOrNull() }
         assertEquals(12, mapped.count { it.imageRes != 0 })
-        assertEquals(0, mapped.count { it.imageRes == 0 && it.imageUrl != null })
+        assertEquals(
+            importedWithImages.size,
+            mapped.count { it.imageRes == 0 && it.imageUrl != null }
+        )
     }
 
     @Test

@@ -897,8 +897,17 @@ def main() -> int:
     imported_counts = collections.Counter(recipe["category"] for recipe in selected_recipes)
 
     generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    previous_data_version = 0
+    if output_path.exists():
+        try:
+            previous = json.loads(gzip.open(output_path, "rt", encoding="utf-8").read())
+            previous_data_version = int(previous.get("dataVersion", 0))
+        except Exception:
+            previous_data_version = 0
+    data_version = previous_data_version + 1 if previous_data_version else 2
     payload = {
         "schemaVersion": SCHEMA_VERSION,
+        "dataVersion": data_version,
         "generatedAt": generated_at,
         "generatedBy": "scripts/import_recipes.py",
         "dataset": {
@@ -957,6 +966,7 @@ def main() -> int:
             "gzipBytes": len(compressed),
             "compressionRatio": round(len(compressed) / len(raw_bytes), 3) if raw_bytes else 0,
             "schemaVersion": SCHEMA_VERSION,
+            "dataVersion": data_version,
         },
         "selectionNotes": [
             "Breakfast: only recipes up to 20 minutes, with breakfast-signal in title or tags.",

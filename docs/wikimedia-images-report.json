@@ -1,0 +1,258 @@
+{
+  "generatedAt": "2026-12-21T14:57:50Z",
+  "provider": "Wikimedia Commons",
+  "api": "https://commons.wikimedia.org/w/api.php",
+  "userAgent": "ShkvorchRecipeApp/1.3 (contact@example.com)",
+  "targetImported": 1579,
+  "keywords": {
+    "totalUnique": 306,
+    "withCandidates": 193,
+    "empty": 113,
+    "top": [
+      {
+        "keyword": "chicken salad",
+        "recipes": 79
+      },
+      {
+        "keyword": "chicken dish",
+        "recipes": 71
+      },
+      {
+        "keyword": "caesar salad",
+        "recipes": 41
+      },
+      {
+        "keyword": "seafood salad",
+        "recipes": 38
+      },
+      {
+        "keyword": "dumplings",
+        "recipes": 35
+      },
+      {
+        "keyword": "sausages",
+        "recipes": 33
+      },
+      {
+        "keyword": "vinaigrette salad",
+        "recipes": 28
+      },
+      {
+        "keyword": "pilaf",
+        "recipes": 25
+      },
+      {
+        "keyword": "beef stew",
+        "recipes": 24
+      },
+      {
+        "keyword": "semolina porridge",
+        "recipes": 23
+      },
+      {
+        "keyword": "potato dish",
+        "recipes": 20
+      },
+      {
+        "keyword": "pumpkin cream soup",
+        "recipes": 20
+      },
+      {
+        "keyword": "mushrooms salad",
+        "recipes": 20
+      },
+      {
+        "keyword": "cabbage salad",
+        "recipes": 20
+      },
+      {
+        "keyword": "pork dish",
+        "recipes": 19
+      },
+      {
+        "keyword": "potato pancakes",
+        "recipes": 19
+      },
+      {
+        "keyword": "buckwheat porridge",
+        "recipes": 18
+      },
+      {
+        "keyword": "pork salad",
+        "recipes": 18
+      },
+      {
+        "keyword": "fish soup",
+        "recipes": 17
+      },
+      {
+        "keyword": "tomato salad",
+        "recipes": 17
+      },
+      {
+        "keyword": "baked potato",
+        "recipes": 16
+      },
+      {
+        "keyword": "chicken stew",
+        "recipes": 16
+      },
+      {
+        "keyword": "baked chicken",
+        "recipes": 16
+      },
+      {
+        "keyword": "miso soup",
+        "recipes": 14
+      },
+      {
+        "keyword": "barley porridge",
+        "recipes": 14
+      },
+      {
+        "keyword": "cheese salad",
+        "recipes": 14
+      },
+      {
+        "keyword": "chicken cutlets",
+        "recipes": 13
+      },
+      {
+        "keyword": "bouillabaisse",
+        "recipes": 13
+      },
+      {
+        "keyword": "souffle",
+        "recipes": 13
+      },
+      {
+        "keyword": "beef dish",
+        "recipes": 12
+      }
+    ]
+  },
+  "clientStats": {
+    "cache_hits": 306,
+    "cached_empty": 113
+  },
+  "filteredOut": {},
+  "assignment": {
+    "groups": 193,
+    "no_keyword": 0,
+    "without_candidates": 321
+  },
+  "failedQueries": [],
+  "verification": [
+    {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Sausage_soup_for_lunch_at_home.jpg/960px-Sausage_soup_for_lunch_at_home.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "ok": true,
+      "error": null
+    },
+    {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Dumplings%2C_Novosibirsk_02.jpg/960px-Dumplings%2C_Novosibirsk_02.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "ok": true,
+      "error": null
+    },
+    {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Potato_dishes_of_Spain_-_Patatas_al_ajillo.JPG/960px-Potato_dishes_of_Spain_-_Patatas_al_ajillo.JPG",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "ok": true,
+      "error": null
+    },
+    {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Chicken_salad_on_striped_tablecloth.jpg/960px-Chicken_salad_on_striped_tablecloth.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "ok": true,
+      "error": null
+    },
+    {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Seafood_salad_at_Szara_Kazimierz_Restaurant%2C_Krakow%2C_Poland_2015%2C_04.jpg/960px-Seafood_salad_at_Szara_Kazimierz_Restaurant%2C_Krakow%2C_Poland_2015%2C_04.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "ok": true,
+      "error": null
+    },
+    {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Caesar_salad_%281%29.jpg/960px-Caesar_salad_%281%29.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "ok": true,
+      "error": null
+    },
+    {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Beans_salad.jpg/960px-Beans_salad.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "ok": true,
+      "error": null
+    },
+    {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Beef_stew_%2813073820024%29.jpg/960px-Beef_stew_%2813073820024%29.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "ok": true,
+      "error": null
+    },
+    {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Dumplings_%284824546282%29.jpg/960px-Dumplings_%284824546282%29.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "ok": true,
+      "error": null
+    },
+    {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Beef%2C_couscous%2C_and_crispy_noodle_salad_-_Aoraki_Mount_Cook%2C_New_Zealand.jpg/960px-Beef%2C_couscous%2C_and_crispy_noodle_salad_-_Aoraki_Mount_Cook%2C_New_Zealand.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "ok": true,
+      "error": null
+    },
+    {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Herring_salad_with_mustard_dressing%2C_carrots%2C_and_black_pepper_-_Massachusetts.jpg/960px-Herring_salad_with_mustard_dressing%2C_carrots%2C_and_black_pepper_-_Massachusetts.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "ok": true,
+      "error": null
+    },
+    {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Chicken_salad_sandwich_%286578049273%29.jpg/960px-Chicken_salad_sandwich_%286578049273%29.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "ok": true,
+      "error": null
+    },
+    {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Chicken_salad_at_the_caf%C3%A9_in_the_Queensland_Art_Gallery_05.jpg/960px-Chicken_salad_at_the_caf%C3%A9_in_the_Queensland_Art_Gallery_05.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "ok": true,
+      "error": null
+    },
+    {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Beef_stroganoff_with_pasta.jpg/960px-Beef_stroganoff_with_pasta.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "ok": true,
+      "error": null
+    },
+    {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Chicken_salad_at_the_caf%C3%A9_in_the_Queensland_Art_Gallery_07.jpg/960px-Chicken_salad_at_the_caf%C3%A9_in_the_Queensland_Art_Gallery_07.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "ok": true,
+      "error": null
+    }
+  ],
+  "dataVersion": 4,
+  "withImageUrl": 1258,
+  "withoutImageUrl": 321,
+  "bytes": 4618965,
+  "verificationOk": 15,
+  "verificationCheck": 15
+}

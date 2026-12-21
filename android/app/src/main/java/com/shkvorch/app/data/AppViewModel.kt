@@ -39,7 +39,8 @@ data class AppUiState(
     val usingSeedFallback: Boolean = true,
     val isSyncing: Boolean = false,
     val lastSyncAt: Long? = null,
-    val syncError: String? = null
+    val syncError: String? = null,
+    val dataVersion: Int = 0
 )
 
 class AppViewModel(application: Application) : AndroidViewModel(application) {
@@ -212,16 +213,20 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             state = state.copy(isSyncing = true, syncError = null)
             try {
-                val fresh = repository.fetchAndCache()
-                if (fresh.isEmpty()) throw IllegalStateException("Пустая база рецептов")
+                val fresh = repository.fetchAndCache(prefs.getInt(KEY_DATA_VERSION, 0))
+                if (fresh.recipes.isEmpty()) throw IllegalStateException("Пустая база рецептов")
                 val now = System.currentTimeMillis()
-                prefs.edit().putLong(KEY_LAST_SYNC_AT, now).apply()
+                prefs.edit()
+                    .putLong(KEY_LAST_SYNC_AT, now)
+                    .putInt(KEY_DATA_VERSION, fresh.dataVersion)
+                    .apply()
                 state = state.copy(
-                    recipes = fresh,
+                    recipes = fresh.recipes,
                     usingSeedFallback = false,
                     isSyncing = false,
                     lastSyncAt = now,
-                    syncError = null
+                    syncError = null,
+                    dataVersion = fresh.dataVersion
                 )
                 ensureToday()
             } catch (cancelled: CancellationException) {
@@ -247,15 +252,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 state = state.copy(
                     recipes = cached,
                     usingSeedFallback = false,
-                    lastSyncAt = prefs.getLong(KEY_LAST_SYNC_AT, 0L).takeIf { it > 0L }
+                    lastSyncAt = prefs.getLong(KEY_LAST_SYNC_AT, 0L).takeIf { it > 0L },
+                    dataVersion = prefs.getInt(KEY_DATA_VERSION, 0)
                 )
                 ensureToday()
             }
-            val lastSync = prefs.getLong(KEY_LAST_SYNC_AT, 0L)
-            val stale = System.currentTimeMillis() - lastSync > SYNC_INTERVAL_MS
-            if (cached.isEmpty() || stale) {
-                refreshRecipes()
-            }
+            // Check the remote dataVersion on every process start so a freshly
+            // published recipe database (for example with new Commons photos) is
+            // picked up immediately. Cached recipes stay visible during the check.
+            refreshRecipes()
         }
     }
 
@@ -267,7 +272,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             dailyChoices = parseChoices(prefs.getString(KEY_DAILY_CHOICES, null)),
             history = parseHistory(prefs.getString(KEY_HISTORY, null)),
             todayKey = LocalDate.now().toString(),
-            lastSyncAt = prefs.getLong(KEY_LAST_SYNC_AT, 0L).takeIf { it > 0L }
+            lastSyncAt = prefs.getLong(KEY_LAST_SYNC_AT, 0L).takeIf { it > 0L },
+            dataVersion = prefs.getInt(KEY_DATA_VERSION, 0)
         )
     }
 
@@ -339,6 +345,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         private const val KEY_DAILY_CHOICES = "daily_choices"
         private const val KEY_HISTORY = "history"
         private const val KEY_LAST_SYNC_AT = "last_recipe_sync_at"
-        private const val SYNC_INTERVAL_MS = 24L * 60L * 60L * 1000L
+        private const val KEY_DATA_VERSION = "recipe_data_version"
     }
 }

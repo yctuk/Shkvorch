@@ -170,12 +170,14 @@ fun ProfileScreen(
                 )
                 AppDivider()
                 Spacer(Modifier.height(11.dp))
+                val dataLabel = if (state.usingSeedFallback) {
+                    "Демо-база · ${RecipeRules.plural(state.recipes.size, "рецепт", "рецепта", "рецептов")}"
+                } else {
+                    "Офлайн-кэш · ${RecipeRules.plural(state.recipes.size, "рецепт", "рецепта", "рецептов")}" +
+                        (if (state.dataVersion > 0) " · v${state.dataVersion}" else "")
+                }
                 Text(
-                    text = if (state.usingSeedFallback) {
-                        "Демо-база · ${RecipeRules.plural(state.recipes.size, "рецепт", "рецепта", "рецептов")}"
-                    } else {
-                        "Офлайн-кэш · ${RecipeRules.plural(state.recipes.size, "рецепт", "рецепта", "рецептов")}"
-                    },
+                    text = dataLabel,
                     color = Ink,
                     fontFamily = AppSans,
                     fontWeight = FontWeight.Bold,
@@ -317,7 +319,7 @@ fun ProfileScreen(
         }
         Spacer(Modifier.height(15.dp))
         Text(
-            text = "ШКВОРЧ · версия 1.3.0",
+            text = "ШКВОРЧ · версия 1.4.0",
             color = Muted,
             fontFamily = AppSans,
             fontSize = 9.5.sp,
